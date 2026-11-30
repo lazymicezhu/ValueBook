@@ -42,7 +42,15 @@ final class CloudSync {
         }
         set { UserDefaults.standard.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Self.tokenKey) }
     }
-    var enabled: Bool { !token.isEmpty && URL(string: serverURL) != nil }
+    var enabled: Bool { !Self.demoMode && !token.isEmpty && URL(string: serverURL) != nil }
+    /// 截图用的虚构数据模式（DEBUG 启动参数 -demoData YES）：绝不能同步，免得假数据传到云端
+    nonisolated static var demoMode: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "demoData")
+        #else
+        return false
+        #endif
+    }
     /// 内置数据判断用（不在主线程也能读）
     nonisolated static var configured: Bool {
         !(UserDefaults.standard.string(forKey: tokenKey) ?? "").isEmpty || !defaultToken.isEmpty
