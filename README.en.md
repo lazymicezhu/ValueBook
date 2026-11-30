@@ -1,131 +1,86 @@
-<p align="center"><img src="docs/icon.png" width="112" alt="ValueBook icon"></p>
+<div align="center">
 
-# ValueBook 价值账本
+<img src="docs/icon.png" width="120" alt="ValueBook">
 
-[中文](README.md) | **English**
+# ValueBook
 
-An iOS bookkeeping app. Besides tracking income and spending, it works out **how much each thing you bought costs you per day**, and tells you when it has "paid for itself".
+An iOS bookkeeping app that tells you what each thing you own costs you per day
 
-The app UI is in Chinese.
+![iOS 17+](https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-SwiftData-F05138?logo=swift&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Sync-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)
 
-## Screenshots
+[简体中文](README.md) · **English**
 
-### Home and ledger
+</div>
 
-Home shows today's spending, this month's income and spending, a daily spending chart, and week / month / year totals. The ledger lists every entry by day, with its time and account.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="180" alt="Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="docs/screenshots/flow.png" width="180" alt="Ledger"><br><sub>Ledger</sub></td>
+    <td align="center"><img src="docs/screenshots/assets.png" width="180" alt="Items"><br><sub>Items</sub></td>
+    <td align="center"><img src="docs/screenshots/laptop.png" width="180" alt="Item detail"><br><sub>Item detail</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/accounts.png" width="180" alt="Accounts"><br><sub>Accounts</sub></td>
+    <td align="center"><img src="docs/screenshots/manage.png" width="180" alt="Account management"><br><sub>Account management</sub></td>
+    <td align="center"><img src="docs/screenshots/stats.png" width="180" alt="Stats"><br><sub>Stats</sub></td>
+    <td></td>
+  </tr>
+</table>
 
-<p>
-<img src="docs/screenshots/home.png" width="260" alt="Home">
-<img src="docs/screenshots/flow.png" width="260" alt="Ledger">
-</p>
+## How daily cost works
 
-### Items and daily cost
+Each payment is spread over the days from when it was paid until today, and the results are added up.
 
-Pick a purchase from the ledger to turn it into an item. The top of the Items page shows what all your items cost per day combined; below, items are grouped, each with its daily cost, total spent, days in use, and days left until its planned lifespan is up.
+Say a ¥12,999 laptop has been in use for 365 days: that payment costs ¥35.61 a day. On day 200 you bought a ¥299 dock, spread over 165 days, so ¥1.81 a day. The laptop's daily cost is ¥37.43, and it keeps dropping the longer you use it.
 
-An item with a lifespan gets a daily-cost curve that jumps with each payment and then slowly falls. Subscriptions and other items without one get monthly spending bars with a dashed average line. Accessories and renewals attached to an item count toward its daily cost.
-
-<p>
-<img src="docs/screenshots/assets.png" width="260" alt="Items">
-<img src="docs/screenshots/laptop.png" width="260" alt="Item detail: daily-cost curve">
-</p>
-
-### Accounts
-
-Accounts are listed by category (bank cards, e-wallets, credit and so on) with net worth on top. Accounts with a zero balance stay visible; hide the ones you don't want to see. The management page (top right) has search and multi-select for moving accounts to another category, hiding or deleting them in bulk, and drag to reorder.
-
-<p>
-<img src="docs/screenshots/accounts.png" width="260" alt="Accounts">
-<img src="docs/screenshots/manage.png" width="260" alt="Account management">
-</p>
-
-### Stats
-
-Income, spending and balance by month or year, daily spending, and each category's share.
-
-<p>
-<img src="docs/screenshots/stats.png" width="260" alt="Stats">
-</p>
+A new payment is spread over at least 7 / 30 / 60 days (set in Settings), so the daily cost doesn't spike right after a purchase. If you give an item a planned lifespan, it is marked "ready to replace" once that many years have passed since the first payment.
 
 ## Features
 
-- **Bookkeeping**: income, expenses and transfers across multiple accounts and currencies (HKD, USD, etc. are converted to CNY at the rates you set)
-- **Home**: today's spending, this month's income and spending, a daily spending chart for the month, week / month / year totals, and today's entries
-- **Items**: turn a purchase from your ledger into an item, and attach accessories or renewals to it as add-on entries
-  - **Daily cost**: each payment is divided by the days since it was paid, and the results are added up; for items with a planned lifespan, a new payment is spread over at least 7 / 30 / 60 days (set in Settings)
-  - **Planned lifespan**: set how many years you want to use an item; once that many years have passed since the first payment it is marked "ready to replace", and later accessories or renewals don't push the date back
-  - **Groups**: your own groups (e.g. "Photography", "Furniture") show a combined daily cost; retired items count as (cost − sale price) spread up to today; groups and the items inside them can be reordered, and groups can be collapsed
-  - **Charts**: items with a lifespan show a daily-cost curve; items without one, like subscriptions, show monthly spending bars
-  - **Depreciation**: straight-line or accelerated, plus manual resale valuations
-- **Accounts**: create accounts (name, icon, balance, currency, note) and see balances and net worth by category; hide an account or leave it out of net worth; the management page moves, hides and deletes accounts in bulk and reorders them by dragging
-- **Stats**: category breakdowns and trends by month or year
-- **Import**: CSV exports from Suishouji (随手记); open the file from WeChat via "Open in…" and pick ValueBook to import it
-- **Data packages** (`.vbbackup`): export the whole database as a backup
-- **Cloud sync**: a self-hosted Cloudflare Worker + D1 backend that syncs record by record across devices
+### Bookkeeping
 
-## Tech
+- Income, expenses and transfers across multiple accounts and currencies (HKD, USD, etc. converted to CNY)
+- Home: today's spending, this month's income and spending, a daily spending chart, week / month / year totals
+- Stats: income, spending, balance and category shares by month or year
 
-- SwiftUI + SwiftData + Swift Charts, iOS 17+
-- The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen); `.xcodeproj` is not checked in
-- The sync server lives in `cloud/` (Cloudflare Workers + D1)
+### Items
 
-## Layout
+- Turn a purchase from the ledger into an item; accessories and renewals attached to it count toward its daily cost
+- Planned lifespan: marked "ready to replace" when it's up; later accessories or renewals don't push the date back
+- Groups: your own groups (e.g. "Photography", "Home") show a combined daily cost and can be reordered and collapsed; retired items count as (cost − sale price)
+- Charts: items with a lifespan get a daily-cost curve; items without one, like subscriptions, get monthly spending bars
+- Depreciation: straight-line or accelerated, or manual resale valuations
 
-```
-ValueBook/Sources/   app source
-cloud/               sync server
-tools/               packaging script
-CHANGELOG.md         release notes
-```
+### Accounts
 
-## Build
+- Create accounts (name, icon, balance, currency, note) and see balances and net worth by category
+- Zero-balance accounts stay visible; hide an account or leave it out of net worth
+- Account management: search, multi-select, move to another category, hide or delete in bulk, drag to reorder
+
+### Data
+
+- Import CSV exports from Suishouji (随手记): open the file from WeChat via "Open in…" and pick ValueBook
+- Export a data package (`.vbbackup`) or entries / items as CSV
+- Cloud sync: a self-hosted Cloudflare Worker + D1 backend that syncs record by record across devices
+
+## Getting started
+
+You need Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The `.xcodeproj` isn't checked in; it's generated from `project.yml`.
 
 ```bash
 brew install xcodegen
-cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # fill in the sync server host
+cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # fill in the sync host and token
 xcodegen generate
 open ValueBook.xcodeproj
 ```
 
-It also builds without `Secrets.xcconfig`; it just won't sync.
+It builds and runs without `Secrets.xcconfig`; it just won't sync.
 
-### Demo data for screenshots
+## Cloud sync (optional)
 
-In a Debug build, the launch argument `-demoData YES` fills an empty database with made-up entries, accounts and items, and turns cloud sync off so the fake data never reaches the server. Use a separate simulator for it:
-
-```bash
-xcrun simctl launch <simulator> com.lazymice.valuebook -demoData YES -open assets
-```
-
-`-open` takes `accounts`, `flow`, `assets`, `stats` or `settings`; `-openAsset <item name>` opens an item directly.
-
-## Private config
-
-These files stay local and are git-ignored; the repo only has examples with placeholders:
-
-| Local file | Contents | Example |
-|---|---|---|
-| `Config/Secrets.xcconfig` | sync server host and sync token (built into the app) | `Config/Secrets.example.xcconfig` |
-| `cloud/wrangler.jsonc` | D1 database id | `cloud/wrangler.example.jsonc` |
-| `cloud/.sync-token` | sync token | — |
-
-## Release
-
-```bash
-tools/release.sh 1.2.0   # new version; with no argument it only bumps the build number
-```
-
-The script updates the version in `project.yml`, does an unsigned Release build, and writes `dist/价值账本-ValueBook-v<version>(<build>).ipa`. Sign it with your own certificate. The ipa carries no data but does contain the sync token (`SYNC_TOKEN` from `Config/Secrets.xcconfig`), so after installing it pulls the data straight from the server. **Install the ipa only on your own devices; never share it or upload it to a Release**, since anyone holding it can read and write your cloud data.
-
-Then:
-
-```bash
-git commit -am "Release v1.2.0" && git tag v1.2.0 && git push --follow-tags
-```
-
-> Exported data packages contain personal ledger data. Don't upload them anywhere public.
-
-## Deploying cloud sync
+The server lives in `cloud/` and runs on Cloudflare Workers + D1:
 
 ```bash
 cd cloud
@@ -135,4 +90,50 @@ wrangler secret put SYNC_TOKEN
 wrangler deploy
 ```
 
-Then put the same token in `SYNC_TOKEN` in `Config/Secrets.xcconfig` so it gets built into the app. Settings no longer shows sync options: changes upload a few seconds after you make them, and opening the app pulls changes from other devices.
+Put the same token in `SYNC_TOKEN` in `Config/Secrets.xcconfig` so it's built into the app. There's nothing to set up in the app: changes upload a few seconds after you make them, and opening the app pulls changes from other devices.
+
+## Development
+
+### Layout
+
+```
+ValueBook/Sources/   app source (SwiftUI + SwiftData + Swift Charts)
+cloud/               sync server
+tools/               packaging script
+CHANGELOG.md         release notes
+```
+
+### Private config
+
+These files stay local and are git-ignored; the repo only has examples with placeholders:
+
+| Local file | Contents | Example |
+|---|---|---|
+| `Config/Secrets.xcconfig` | sync host and sync token (built into the app) | `Config/Secrets.example.xcconfig` |
+| `cloud/wrangler.jsonc` | D1 database id | `cloud/wrangler.example.jsonc` |
+| `cloud/.sync-token` | sync token | — |
+
+### Demo data
+
+In a Debug build, the launch argument `-demoData YES` fills an empty database with sample entries, accounts and items, and turns cloud sync off. Use a separate simulator for it:
+
+```bash
+xcrun simctl launch <simulator> com.lazymice.valuebook -demoData YES -open assets
+```
+
+`-open` takes `accounts`, `flow`, `assets`, `stats` or `settings`; `-openAsset <item name>` opens an item directly.
+
+### Packaging
+
+```bash
+tools/release.sh 1.5.0   # new version; with no argument it only bumps the build number
+```
+
+The script updates the version in `project.yml`, does an unsigned Release build and writes `dist/价值账本-ValueBook-v<version>(<build>).ipa`. Sign it with your own certificate.
+
+> [!WARNING]
+> The ipa contains the sync token and pulls your data from the server once installed. Install it only on your own devices; don't share it or upload it to a GitHub Release. Exported data packages contain personal ledger data, so keep them out of public places too.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
