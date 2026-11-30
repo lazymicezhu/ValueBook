@@ -6,7 +6,7 @@
 
 An iOS bookkeeping app. Besides tracking income and spending, it works out **how much each thing you bought costs you per day**, and tells you when it has "paid for itself".
 
-The app UI is in Chinese. All screenshots below use made-up data.
+The app UI is in Chinese.
 
 ## Screenshots
 
@@ -28,7 +28,6 @@ An item with a lifespan gets a daily-cost curve that jumps with each payment and
 <p>
 <img src="docs/screenshots/assets.png" width="260" alt="Items">
 <img src="docs/screenshots/laptop.png" width="260" alt="Item detail: daily-cost curve">
-<img src="docs/screenshots/ai.png" width="260" alt="Subscription: monthly spending">
 </p>
 
 ### Accounts

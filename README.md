@@ -6,8 +6,6 @@
 
 一个 iOS 记账 App，除了记录收支，还会算出你买的每件东西**平均每天花了多少钱**，告诉你它什么时候「用回本」了。
 
-> 下面的截图用的都是虚构数据。
-
 ## 截图
 
 ### 首页和流水
@@ -28,7 +26,6 @@
 <p>
 <img src="docs/screenshots/assets.png" width="260" alt="物品列表">
 <img src="docs/screenshots/laptop.png" width="260" alt="物品详情：日均曲线">
-<img src="docs/screenshots/ai.png" width="260" alt="订阅：每月花费">
 </p>
 
 ### 账户
