@@ -5,14 +5,10 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @AppStorage(Asset.minAmortizeKey) private var minAmortize = 30
-    @State private var importing = false
     @State private var message: String?
     @State private var exportURL: URL?
-    @State private var confirmClear = false
     @State private var entryCount = 0
     @State private var assetCount = 0
-    @State private var currencies: [String] = []
-    @State private var localFiles: [URL] = []
     private var importer = Importer.shared
     private var appVersion: String {
         let info = Bundle.main.infoDictionary
@@ -28,40 +24,6 @@ struct SettingsView: View {
                     InfoRow("版本", appVersion)
                 }
 
-                CloudSyncSection(onSynced: refreshCounts)
-
-                Section {
-                    Button {
-                        importing = true
-                    } label: {
-                        Label("从「文件」选择 CSV", systemImage: "folder")
-                    }
-                    .disabled(importer.running)
-                    ForEach(localFiles, id: \.self) { url in
-                        Button {
-                            Task { await importer.importFile(at: url, into: context); refreshCounts() }
-                        } label: {
-                            Label("导入 App 文件夹里的「\(url.lastPathComponent)」", systemImage: "doc.text")
-                        }
-                        .disabled(importer.running)
-                    }
-                    NavigationLink("从微信导入的方法") { ImportHelpView() }
-                } header: {
-                    Text("导入随手记 CSV")
-                } footer: {
-                    Text("最简单：在微信里打开 CSV 文件 → 右上角「…」→「用其他应用打开」→ 选「价值账本」，会自动导入。重复导入同一个文件不会产生重复记录。")
-                }
-
-                if !currencies.isEmpty {
-                    Section {
-                        ForEach(currencies, id: \.self) { RateRow(code: $0) }
-                    } header: {
-                        Text("外币汇率")
-                    } footer: {
-                        Text("外币账单按原币种显示，汇总统计时按这里的汇率折算成人民币。")
-                    }
-                }
-
                 Section {
                     Picker("每笔最少摊", selection: $minAmortize) {
                         Text("7 天").tag(7)
@@ -72,11 +34,6 @@ struct SettingsView: View {
                     Text("日均花费")
                 } footer: {
                     Text("刚付的钱前几天按这么多天摊，免得新买东西、新加配件后日均一下子冲得特别高。过了这些天就是实际天数。不设年限的物品（如 AI、云服务这类订阅）不受影响，一直按实际天数。")
-                }
-
-                Section("分类与账户") {
-                    NavigationLink { CategorySortView() } label: { Label("分类排序", systemImage: "arrow.up.arrow.down") }
-                    NavigationLink { AccountGroupsView() } label: { Label("账户分类与归属", systemImage: "folder") }
                 }
 
                 Section {
@@ -94,22 +51,6 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("导出")
-                } footer: {
-                    Text("数据包（.vbbackup）包含全部流水、物品和账户，用作备份。设备之间的数据用云同步。")
-                }
-
-                Section {
-                    Button("清空所有账单", role: .destructive) { confirmClear = true }
-                } footer: {
-                    Text("物品不会被删除。")
-                }
-
-                Section("说明") {
-                    Text("""
-                    • 日均花费 = 每一笔钱 ÷ 它付款到今天的天数，再相加（卖掉的话扣除卖出价）；刚付的钱至少按上面设的天数摊
-                    • 用满设定的年限，就可以换了
-                    • 配件、续费可以挂在物品下，一起算进日均
-                    """).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -118,34 +59,15 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: refreshCounts)
             .onChange(of: importer.running) { _, running in if !running { refreshCounts() } }
-            .fileImporter(isPresented: $importing,
-                          allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .text, .data]) { result in
-                switch result {
-                case .success(let url):
-                    Task { await importer.importFile(at: url, into: context); refreshCounts() }
-                case .failure(let err):
-                    message = "选择文件失败：\(err.localizedDescription)"
-                }
-            }
             .alert("提示", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("好") { message = nil }
             } message: { Text(message ?? "") }
-            .confirmationDialog("确定清空所有账单？不可恢复。", isPresented: $confirmClear, titleVisibility: .visible) {
-                Button("清空", role: .destructive) {
-                    try? context.delete(model: LedgerEntry.self)
-                    try? context.save()
-                    refreshCounts()
-                }
-            }
         }
     }
 
     private func refreshCounts() {
         entryCount = (try? context.fetchCount(FetchDescriptor<LedgerEntry>())) ?? 0
         assetCount = (try? context.fetchCount(FetchDescriptor<Asset>())) ?? 0
-        let foreign = FetchDescriptor<LedgerEntry>(predicate: #Predicate { $0.currency != "CNY" })
-        currencies = Array(Set(((try? context.fetch(foreign)) ?? []).map(\.currency))).filter { !$0.isEmpty }.sorted()
-        localFiles = Importer.documentCSVs()
     }
 
     private func export(_ make: () throws -> URL) {

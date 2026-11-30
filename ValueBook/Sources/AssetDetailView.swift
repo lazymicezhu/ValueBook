@@ -11,6 +11,9 @@ struct AssetDetailView: View {
     @State private var showRetire = false
     @State private var showAttach = false
     @State private var showAddEntry = false
+    /// 正在编辑的花费明细。sheet 必须挂在 List 外面：挂在 Section 上会被分发到每一行，
+    /// 好几个 sheet 抢同一个绑定，编辑页里打字会卡死
+    @State private var editing: LedgerEntry?
     @State private var selected: Date?
     @State private var confirmDelete = false
 
@@ -70,7 +73,7 @@ struct AssetDetailView: View {
                      : "柱子是每个月在它身上花的钱，虚线是月均；按住可以看某个月。")
             }
 
-            AddOnSection(asset: asset, showAttach: $showAttach, showAddEntry: $showAddEntry)
+            AddOnSection(asset: asset, showAttach: $showAttach, showAddEntry: $showAddEntry, editing: $editing)
 
             Section("信息") {
                 InfoRow("买入日期", Fmt.day.string(from: asset.purchaseDate))
@@ -107,6 +110,7 @@ struct AssetDetailView: View {
         .sheet(isPresented: $showEdit) { AssetEditView(asset: asset) }
         .sheet(isPresented: $showAttach, onDismiss: { asset.refreshAddOns(in: context) }) { AttachEntriesView(asset: asset) }
         .sheet(isPresented: $showAddEntry, onDismiss: { asset.refreshAddOns(in: context) }) { EntryEditView(entry: nil, attachTo: asset) }
+        .sheet(item: $editing, onDismiss: { asset.refreshAddOns(in: context) }) { EntryEditView(entry: $0) }
         .onAppear { asset.refreshAddOns(in: context) }
         .sheet(isPresented: $showRetire) { RetireSheet(asset: asset) }
         .confirmationDialog("删除「\(asset.name)」？关联的账单（含附属账目）会保留。", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -178,17 +182,18 @@ private struct AddOnSection: View {
     let asset: Asset
     @Binding var showAttach: Bool
     @Binding var showAddEntry: Bool
+    @Binding var editing: LedgerEntry?
     /// 挂在这件物品下的全部账单：买入那笔 + 附属账目
     @Query private var linked: [LedgerEntry]
-    @State private var editing: LedgerEntry?
     /// 分页：每页 5 笔
     @State private var page = 0
     private let pageSize = 5
 
-    init(asset: Asset, showAttach: Binding<Bool>, showAddEntry: Binding<Bool>) {
+    init(asset: Asset, showAttach: Binding<Bool>, showAddEntry: Binding<Bool>, editing: Binding<LedgerEntry?>) {
         self.asset = asset
         _showAttach = showAttach
         _showAddEntry = showAddEntry
+        _editing = editing
         let id = asset.id
         _linked = Query(filter: #Predicate<LedgerEntry> { $0.assetID == id },
                         sort: \LedgerEntry.date, order: .reverse)
@@ -242,7 +247,6 @@ private struct AddOnSection: View {
         } footer: {
             Text("配件、续费、会员年费等都可以挂在这件物品下，一起算进日均花费。左滑可移出（账单本身保留）。")
         }
-        .sheet(item: $editing, onDismiss: { asset.refreshAddOns(in: context) }) { EntryEditView(entry: $0) }
     }
 
     /// 每一条花费统一格式：上面「大类 · 小类」，下面日期（和备注），右边金额

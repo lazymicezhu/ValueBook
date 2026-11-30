@@ -98,5 +98,9 @@ extension Asset {
 }
 
 extension AccountInfo {
-    func copy() -> AccountInfo { AccountInfo(name: name, group: group, excluded: excluded, currency: currency) }
+    func copy() -> AccountInfo {
+        let i = AccountInfo(name: name, group: group, excluded: excluded, currency: currency)
+        i.hidden = hidden; i.note = note; i.icon = icon; i.order = order
+        return i
+    }
 }

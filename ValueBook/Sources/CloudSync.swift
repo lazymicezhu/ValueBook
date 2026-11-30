@@ -412,7 +412,22 @@ private struct AssetRecord: Codable {
 private struct AccountRecord: Codable {
     var group, currency: String
     var excluded: Bool
+    /// 新版字段，老记录里没有
+    var hidden: Bool?
+    var note: String?
+    var icon: String?
+    var order: Int?
 
-    init(_ i: AccountInfo) { group = i.group; currency = i.currency; excluded = i.excluded }
-    func write(to i: AccountInfo) { i.group = group; i.currency = currency; i.excluded = excluded }
+    /// 新字段是默认值时不写进去：没动过的账户和旧版编出来一模一样，新旧版本不会因为格式不同来回推送
+    init(_ i: AccountInfo) {
+        group = i.group; currency = i.currency; excluded = i.excluded
+        hidden = i.hidden ? true : nil
+        note = i.note.isEmpty ? nil : i.note
+        icon = i.icon.isEmpty ? nil : i.icon
+        order = i.order == 0 ? nil : i.order
+    }
+    func write(to i: AccountInfo) {
+        i.group = group; i.currency = currency; i.excluded = excluded
+        i.hidden = hidden ?? false; i.note = note ?? ""; i.icon = icon ?? ""; i.order = order ?? 0
+    }
 }

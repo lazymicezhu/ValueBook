@@ -205,9 +205,14 @@ final class Asset {
         let id = self.id
         let list = (try? context.fetch(FetchDescriptor<LedgerEntry>(predicate: #Predicate { $0.assetID == id && $0.isAddOn }))) ?? []
         let points = list.map { ValuePoint(date: $0.date, value: $0.cny, note: $0.note) }.sorted { $0.date < $1.date }
-        addOnTotal = points.reduce(0) { $0 + $1.value }
-        addOnsData = points.isEmpty ? nil : try? JSONEncoder().encode(points)
-        firstAddOnDate = points.first?.date
+        // 没变就不写：每次赋值都会让物品页重算图表、触发保存和同步
+        let total = points.reduce(0) { $0 + $1.value }
+        let first = points.first?.date
+        if points.map({ [$0.date, $0.value, $0.note] as [AnyHashable] }) != addOns.map({ [$0.date, $0.value, $0.note] as [AnyHashable] }) {
+            addOnsData = points.isEmpty ? nil : try? JSONEncoder().encode(points)
+        }
+        if addOnTotal != total { addOnTotal = total }
+        if firstAddOnDate != first { firstAddOnDate = first }
     }
 
     /// 刷新全部物品（导入数据、删除流水后用）
@@ -312,13 +317,21 @@ enum AssetCategory {
     }
 }
 
-/// 账户设置：分组、是否计入净资产
+/// 账户设置：分组、是否计入净资产、隐藏、图标、备注、组内排序。
+/// 有这条记录但没有流水的账户也会显示（手动新建的账户）
 @Model
 final class AccountInfo {
     var name: String = ""
     var group: String = ""
     var excluded: Bool = false
     var currency: String = "CNY"
+    /// 不在账户列表和记账选择里显示（仍计入净资产，除非 excluded）
+    var hidden: Bool = false
+    var note: String = ""
+    /// SF Symbol 名，空表示用分类的默认图标
+    var icon: String = ""
+    /// 在分类里的手动排位，1 起；0 表示没排过（按余额大小排在后面）
+    var order: Int = 0
 
     init(name: String, group: String, excluded: Bool = false, currency: String = "CNY") {
         self.name = name
@@ -354,6 +367,14 @@ enum AccountGroup {
         if ["余额", "卡", "卷", "券", "会员", "储值"].contains(where: n.contains) { return "储值卡" }
         return "其他"
     }
+
+    /// 新建 / 编辑账户时可选的图标
+    static let iconChoices = [
+        "building.columns", "creditcard", "iphone", "giftcard", "chart.line.uptrend.xyaxis", "wallet.pass",
+        "banknote", "yensign.circle", "dollarsign.circle", "bitcoinsign.circle", "bag", "cart",
+        "house", "car", "tram", "airplane", "graduationcap", "briefcase",
+        "gamecontroller", "gift", "heart", "star", "person.2", "lock",
+    ]
 
     static func icon(_ group: String) -> String {
         switch group {

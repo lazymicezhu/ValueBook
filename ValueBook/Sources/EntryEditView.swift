@@ -382,13 +382,15 @@ struct EntryEditView: View {
     }
 
     private func accountPanel(_ slot: AccountSlot) -> some View {
-        let byRecent = balances.sorted { $0.last > $1.last }
+        let selected = slot == .from ? account : toAccount
+        // 隐藏的账户不出现（除非这笔本来就用它）；分类里按账户管理里排的顺序
+        let usable = balances.filter { !$0.hidden || $0.name == selected }
+        let byRecent = usable.filter { $0.count > 0 }.sorted { $0.last > $1.last }
         var grouped: [String: [String]] = [:]
-        for a in byRecent { grouped[a.group, default: []].append(a.name) }
+        for a in Balances.sorted(usable) { grouped[a.group, default: []].append(a.name) }
         for (g, names) in extraAccounts { grouped[g, default: []].append(contentsOf: names) }
         let recent = Array(byRecent.prefix(6).map(\.name))
         let groups = (recent.isEmpty ? [] : [Self.recent]) + AccountGroup.ordered(including: grouped.keys).filter { grouped[$0] != nil }
-        let selected = slot == .from ? account : toAccount
         let selGroup = balances.first { $0.name == selected }?.group
             ?? extraAccounts.first { $0.value.contains(selected) }?.key
         func item(_ name: String) -> WheelItem {
