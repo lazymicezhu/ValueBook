@@ -3,6 +3,23 @@
 版本号格式 `主版本.次版本.修订 (build)`，每打一次 ipa，build 加 1。
 Format: `MAJOR.MINOR.PATCH (build)`. The build number goes up by one with every ipa.
 
+## v1.4.0 (6) — 2026-11-30
+
+- 新 App 图标
+  New app icon
+- 可以**新建账户**：账户名、图标、余额、币种、隐藏、计入资产、备注；账户详情里可编辑、改名、删除（没有流水的账户才能删）
+  You can now **create accounts** with a name, icon, balance, currency, hidden flag, include-in-assets flag and note; accounts can be edited, renamed or deleted (only when they have no entries) from their detail page
+- 新的**账户管理**页：按分类分组，可搜索、多选、全选，批量移到分类、隐藏或删除，拖动排序
+  New **account management** page: accounts grouped by category, with search, multi-select and select-all, bulk move to a category, hide or delete, and drag to reorder
+- 余额为 0 的账户不再自动隐藏，改成手动隐藏；隐藏的账户收在列表底部
+  Accounts with a zero balance are no longer hidden automatically; hide them manually instead, and hidden accounts are folded at the bottom of the list
+- 修复在物品详情里编辑花费明细（比如加备注）时卡顿
+  Fixed lag when editing an item's spending entries (e.g. adding a note) from the item page
+- 设置页精简，只保留统计、日均花费和导出
+  Settings trimmed down to stats, daily cost and export
+- 账户的图标、隐藏、备注、排序随云同步和数据包保存
+  Account icons, hidden flags, notes and order are saved in cloud sync and data packages
+
 ## v1.3.1 (5) — 2026-11-07
 
 - 同步密钥编译进 App（来自不进仓库的 `Config/Secrets.xcconfig` 的 `SYNC_TOKEN`），设置里不填密钥也能同步；填了就用填的。ipa 里因此带着密钥，只给自己装，不要外传
